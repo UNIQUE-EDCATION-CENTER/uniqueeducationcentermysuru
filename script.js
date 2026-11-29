@@ -41,74 +41,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ================= MOBILE MENU ================= */
 
-  const menuToggle = document.getElementById("menuToggle");
-  const navLinks = document.getElementById("navLinks");
+ document.addEventListener("DOMContentLoaded", () => {
+    const menuToggle = document.querySelector("#menuToggle");
+    const navLinks = document.querySelector("#navLinks");
 
-  function closeMenu() {
-    if (!menuToggle || !navLinks) return;
+    if (!menuToggle || !navLinks) {
+        console.error("Mobile menu elements not found!");
+        return;
+    }
 
-    menuToggle.classList.remove("active");
-    navLinks.classList.remove("open");
-    document.body.classList.remove("menu-open");
+    menuToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
 
-    menuToggle.setAttribute("aria-expanded", "false");
-  }
+        navLinks.classList.toggle("open");
+        menuToggle.classList.toggle("active");
 
-  function openMenu() {
-    if (!menuToggle || !navLinks) return;
-
-    menuToggle.classList.add("active");
-    navLinks.classList.add("open");
-    document.body.classList.add("menu-open");
-
-    menuToggle.setAttribute("aria-expanded", "true");
-  }
-
-  if (menuToggle && navLinks) {
-
-    menuToggle.setAttribute("aria-expanded", "false");
-
-    menuToggle.addEventListener("click", () => {
-      const isOpen = navLinks.classList.contains("open");
-
-      if (isOpen) {
-        closeMenu();
-      } else {
-        openMenu();
-      }
+        const isOpen = navLinks.classList.contains("open");
+        menuToggle.setAttribute("aria-expanded", isOpen);
     });
 
-    // Close after clicking navigation
     navLinks.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", closeMenu);
+        link.addEventListener("click", () => {
+            navLinks.classList.remove("open");
+            menuToggle.classList.remove("active");
+            menuToggle.setAttribute("aria-expanded", "false");
+        });
     });
 
-    // Close when clicking outside
-    document.addEventListener("click", event => {
-      if (
-        navLinks.classList.contains("open") &&
-        !navbar.contains(event.target)
-      ) {
-        closeMenu();
-      }
+    document.addEventListener("click", (e) => {
+        if (!navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
+            navLinks.classList.remove("open");
+            menuToggle.classList.remove("active");
+            menuToggle.setAttribute("aria-expanded", "false");
+        }
     });
-
-    // Close with Escape
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") {
-        closeMenu();
-      }
-    });
-
-    // Close if resized to desktop
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 850) {
-        closeMenu();
-      }
-    });
-
-  }
-
+});
 
   /* ================= ACTIVE NAV LINK ================= */
 
